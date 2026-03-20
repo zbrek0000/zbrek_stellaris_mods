@@ -27,9 +27,11 @@ mkdir -p "./localisation"
 for language in "${languages[@]}"; do
     LOCALISATION_FILE="./localisation/colorful_vanilla_emblems_l_${language}.yml"
     touch $LOCALISATION_FILE
+    # CLEAR LOCALISATION FILE
     truncate -s 0 $LOCALISATION_FILE
     # SET TO UTF-BOM
     printf '\xEF\xBB\xBF' >> "${LOCALISATION_FILE}"
+    
     echo "l_${language}:" >> "${LOCALISATION_FILE}"
 done
 
@@ -96,9 +98,11 @@ for dir in "$DEST"/*/; do
 
     # MAIN FOLDER
     for file in "${dir}"*.png; do
+        # SKIP MODIFIED FOLDERS
         if [[ "${file}" == *colored* ]]; then
             continue
         fi
+
         base=$(basename "${file}" .png)
         
         # DESATURATE BASE & BOOST CONTRAST
@@ -125,7 +129,7 @@ for dir in "$DEST"/*/; do
                 magick "${COLORED_FILE}" -alpha on \( +clone -shadow 50x4+0+0 -alpha on -channel rgba -fill black -colorize 100 -repage 0x0 \) -gravity center -compose DstOver -composite "${COLORED_FILE}"
             fi
             
-            # CAST BACK TO DDS (BC7)
+            # CAST BACK TO DDS
             magick "${COLORED_FILE}" -define dds:compression=dxt5 -define dds:cluster-fit=true -define dds:weight-by-alpha=true "${DEST}/${dir_name}_colored_${color}/${base}_colored_${color}.dds"
 
             # CREATE A 24x24 IMAGE FOR THE small FOLDER AND REMOVE THE png FILE
